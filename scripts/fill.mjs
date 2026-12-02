@@ -2,7 +2,10 @@
  * Điền hồ sơ đơn vị vào một file hoặc cả thư mục biểu mẫu.
  *
  * Dùng:
- *   node scripts/fill.mjs <nguồn.docx|thư mục> <thư mục đích> [hồ-sơ.json]
+ *   node scripts/fill.mjs <nguồn.docx|thư mục> <thư mục đích> [hồ-sơ.json] [--khong-the-thuc]
+ *
+ * Mặc định chuẩn hoá thể thức theo NĐ 30/2020 (lib/docx/theThuc.js);
+ * --khong-the-thuc để giữ nguyên định dạng mẫu gốc.
  */
 
 //npm run fill -- "D:\Code\replaceBieuMau\5. Bieu mau, so THNCĐ" "/Bieu mau" 
@@ -11,7 +14,8 @@ import path from 'node:path';
 import { fillDocx } from '../lib/docx/fill.js';
 import { SAMPLE_PROFILE, validate } from '../lib/profile.js';
 
-const [src, outDir, profilePath] = process.argv.slice(2);
+const KHONG_THE_THUC = process.argv.includes('--khong-the-thuc');
+const [src, outDir, profilePath] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 if (!src || !outDir) {
   console.error('Dùng: node scripts/fill.mjs <nguồn.docx|thư mục> <thư mục đích> [hồ-sơ.json]');
   process.exit(1);
@@ -37,7 +41,9 @@ fs.mkdirSync(outDir, { recursive: true });
 
 let totalHits = 0;
 for (const name of files) {
-  const result = fillDocx(fs.readFileSync(path.join(baseDir, name)), profile);
+  const result = fillDocx(fs.readFileSync(path.join(baseDir, name)), profile, {
+    theThuc: !KHONG_THE_THUC,
+  });
   fs.writeFileSync(path.join(outDir, name), result.buffer);
   totalHits += result.hits.length;
 
@@ -50,6 +56,12 @@ for (const name of files) {
     }
   } else {
     console.log(`${String(result.hits.length).padStart(3)} ô  ${name}`);
+  }
+  const tt = result.theThuc;
+  if (tt?.thayDoi.length) {
+    const pad = files.length === 1 ? '' : '       ';
+    console.log(`${pad}thể thức NĐ 30 (${tt.loai ?? 'không phải văn bản hành chính'}):`);
+    for (const t of tt.thayDoi) console.log(`${pad}  · ${t}`);
   }
 }
 

@@ -160,7 +160,7 @@ const API = {
   },
 
   /** Đếm ô sẽ điền mà KHÔNG ghi file — soát trước khi đụng vào thư mục đích. */
-  'bieu-mau/quet': ({ nguon, profile = {}, slotOverrides = {} }) => {
+  'bieu-mau/quet': ({ nguon, profile = {}, slotOverrides = {}, theThuc = true }) => {
     const { files, baseDir } = gomDocx(nguon);
     const ho = { ...SAMPLE_PROFILE, ...profile };
     const ketQua = [];
@@ -169,8 +169,9 @@ const API = {
         const r = fillDocx(fs.readFileSync(path.join(baseDir, ten)), ho, {
           slotOverrides,
           dryRun: true,
+          theThuc,
         });
-        ketQua.push({ ten, so: r.hits.length, o: r.hits.slice(0, 40) });
+        ketQua.push({ ten, so: r.hits.length, o: r.hits.slice(0, 40), theThuc: r.theThuc });
       } catch (loi) {
         ketQua.push({ ten, so: 0, loi: loi.message });
       }
@@ -178,7 +179,7 @@ const API = {
     return { ketQua, tong: ketQua.reduce((a, b) => a + b.so, 0), thieu: validate(ho) };
   },
 
-  'bieu-mau/chay': ({ nguon, outDir, profile = {}, slotOverrides = {} }) => {
+  'bieu-mau/chay': ({ nguon, outDir, profile = {}, slotOverrides = {}, theThuc = true }) => {
     if (!String(outDir ?? '').trim()) throw new Error('Chưa chọn thư mục lưu kết quả.');
     const ho = { ...profile };
     const thieu = validate(ho);
@@ -194,9 +195,9 @@ const API = {
     const ketQua = [];
     for (const ten of files) {
       try {
-        const r = fillDocx(fs.readFileSync(path.join(baseDir, ten)), ho, { slotOverrides });
+        const r = fillDocx(fs.readFileSync(path.join(baseDir, ten)), ho, { slotOverrides, theThuc });
         fs.writeFileSync(path.join(dich, ten), r.buffer);
-        ketQua.push({ ten, so: r.hits.length, o: r.hits.slice(0, 40) });
+        ketQua.push({ ten, so: r.hits.length, o: r.hits.slice(0, 40), theThuc: r.theThuc });
       } catch (loi) {
         ketQua.push({ ten, so: 0, loi: loi.message });
       }

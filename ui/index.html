@@ -218,6 +218,19 @@
   </div>
 
   <div class="the">
+    <h2>Thể thức văn bản <span class="phu">Phụ lục I Nghị định 30/2020/NĐ-CP — áp cho mọi mẫu, kể cả mẫu mới</span></h2>
+    <label style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+      <input type="checkbox" id="ttThanhPhan"> <b>Thành phần</b>: Quốc hiệu, Tiêu ngữ, tên cơ quan, số ký hiệu, địa danh ngày, tên loại, trích yếu, chức vụ ký, nơi nhận — cỡ chữ, đậm, nghiêng; phông Times New Roman
+    </label>
+    <label style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+      <input type="checkbox" id="ttTrang"> <b>Trang</b>: khổ A4, lề trên/dưới 20–25mm, trái 30–35mm, phải 15–20mm; số trang giữa lề trên, ẩn trang đầu
+    </label>
+    <label style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+      <input type="checkbox" id="ttDoan"> <b>Đoạn nội dung</b>: cách đoạn tối thiểu 6pt, giãn dòng 1–1,5, lùi đầu dòng 1cm cho đoạn văn xuôi (có thể làm mẫu dài thêm)
+    </label>
+  </div>
+
+  <div class="the">
     <details class="slot" id="oSlot">
       <summary>Ô được điền — <span id="slotTom"></span></summary>
       <div class="ds" id="dsSlot"></div>
@@ -453,6 +466,9 @@ async function khoiDong() {
   gan('dcChia', '');
   gan('dcKinh', false);
   gan('dcGiuNgay', false);
+  gan('ttThanhPhan', true);
+  gan('ttTrang', true);
+  gan('ttDoan', true);
 
   if (d.tab) document.querySelector(`nav button[data-tab="${d.tab}"]`)?.click();
 }
@@ -554,6 +570,12 @@ function veKetQuaBieuMau(d, xemTruoc) {
       ]));
     }
     if (!k.o?.length) ct.append(el('div', { className: 'ghi-chu', textContent: 'Không ô nào khớp.' }));
+    if (k.theThuc) {
+      ct.append(el('div', { className: 'ghi-chu', textContent: k.theThuc.loai
+        ? `Thể thức NĐ 30 — ${k.theThuc.loai}:` + (k.theThuc.thayDoi.length ? '' : ' đã đúng chuẩn, không chỉnh gì.')
+        : 'Không có Quốc hiệu → không phải văn bản hành chính, chỉ chuẩn phông chữ.' }));
+      for (const t of k.theThuc.thayDoi) ct.append(el('div', { textContent: '  · ' + t }));
+    }
     the.append(el('details', { className: 'kq-file' }, [
       el('summary', {}, [
         el('span', { className: 'ten', textContent: k.ten }),
@@ -576,6 +598,11 @@ async function chayBieuMau(xemTruoc) {
       outDir: $('#bmDich').value.trim(),
       profile: hoSo(),
       slotOverrides: slotOverrides(),
+      theThuc: {
+        thanhPhan: $('#ttThanhPhan').checked,
+        trang: $('#ttTrang').checked,
+        doan: $('#ttDoan').checked,
+      },
     };
     const d = await api(xemTruoc ? 'bieu-mau/quet' : 'bieu-mau/chay', than);
     veKetQuaBieuMau(d, xemTruoc);

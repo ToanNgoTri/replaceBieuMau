@@ -240,7 +240,8 @@ Hàng Gòn, ngày ..... tháng .....  ← diaDanh
 ```
 lib/docx/zip.js     giải nén / đóng gói .docx (ZIP + XML)
 lib/docx/text.js    ánh xạ text phẳng ↔ các node <w:t> rời rạc
-lib/docx/fill.js    điều phối: duyệt đoạn → dò ô → ghi
+lib/docx/fill.js    điều phối: duyệt đoạn → dò ô → ghi → chuẩn thể thức
+lib/docx/theThuc.js ★ thể thức văn bản theo Phụ lục I NĐ 30/2020
 lib/slots/matcher.js  nhận diện ô trống, xử lý chồng lấn và chữ hoa/thường
 lib/slots/definitions.js  ★ khai báo ô đơn vị — tri thức nghiệp vụ ở đây
 lib/slots/tokens.js   ★ khai báo token công dân theo từ vựng ppv2web
@@ -325,6 +326,47 @@ Hai điểm cần lưu ý khi cài:
 Không ép in đậm cho cả đoạn, vì ở nhiều mẫu con dấu `Mẫu M124 · BH theo TT số
 129/2026/TT-BCA` nằm chung đoạn với dòng tiêu đề — đậm cả đoạn sẽ đậm luôn con
 dấu.
+
+## Thể thức văn bản theo Nghị định 30/2020/NĐ-CP
+
+Sau khi điền ô, mọi biểu mẫu đi qua `lib/docx/theThuc.js`, kể cả mẫu **mới
+thêm vào thư mục**, không phải khai báo gì thêm. Thành phần được nhận ra theo
+nội dung chữ, không theo vị trí:
+
+| Thành phần | Nhận ra bằng | Chuẩn (Phụ lục I) |
+|---|---|---|
+| Quốc hiệu | `CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM` | in hoa 12–13pt, đứng, đậm |
+| Tiêu ngữ | `Độc lập - Tự do - Hạnh phúc` | 13–14pt, đứng, đậm; gạch nối `-` |
+| Tên cơ quan | dòng in hoa trong ô bảng ở khối tiêu đề | 12–13pt (đậm/thường do slot `donViHeader`) |
+| Số, ký hiệu | `Số:` | 13pt, đứng |
+| Trích yếu công văn | `V/v` | 12–13pt, đứng |
+| Địa danh, thời gian | `…, ngày … tháng … năm` | 13–14pt, nghiêng |
+| Tên loại | `BÁO CÁO`, `QUYẾT ĐỊNH`, `BIÊN BẢN`, `DANH SÁCH`… sau Quốc hiệu | 13–14pt, đứng, đậm |
+| Trích yếu | các dòng liền sau tên loại, tới dòng trống | 13–14pt, đứng, đậm |
+| Nội dung | đoạn ngoài bảng, giữa trích yếu và chỗ ký | 13–14pt |
+| Chức vụ người ký | dòng in hoa ngay trên `(Ký, …)` | 13–14pt, đứng, đậm |
+| Nơi nhận | `Nơi nhận:` + các dòng `-` | 12pt nghiêng đậm / 11pt đứng |
+| Trang | — | A4; lề trên, dưới 20–25mm, trái 30–35mm, phải 15–20mm; số trang giữa lề trên, ẩn trang đầu |
+| Đoạn nội dung | — | cách đoạn ≥ 6pt, giãn dòng 1–1,5, lùi đầu dòng 1cm |
+
+Ba nguyên tắc để không phá mẫu:
+
+- **Kẹp, không ép.** Cỡ chữ chỉ đổi khi nằm ngoài khoảng cho phép. Mẫu ghi 13pt
+  mà chuẩn là 13–14 thì giữ nguyên. Mẫu đã đúng thì không bị đụng.
+- **Dãy chấm giữ nguyên cỡ.** Người soạn cố tình gõ nhỏ cho vừa dòng.
+- **Chỉ lùi đầu dòng đoạn văn xuôi.** Dòng trường biểu mẫu (`Họ tên:`, còn
+  dãy chấm, đã có `{TOKEN}`, có tab dẫn chấm) không lùi, nếu lùi thì cột nhãn lệch nhau.
+
+Văn bản không có Quốc hiệu (bìa hồ sơ, sổ theo dõi) không phải văn bản hành
+chính, nên chỉ được chuẩn phông chữ. Phông TCVN3 (`.VnTime`…) và VNI được giữ
+nguyên, vì đổi phông là ra chữ rác. Trang ngang (danh sách, sổ) giữ nguyên lề.
+
+Trên giao diện là thẻ **Thể thức văn bản**, gồm ba ô bật/tắt (thành phần, trang,
+đoạn). **Xem trước** liệt kê từng chỗ sẽ chỉnh. Dòng lệnh bật mặc định, thêm
+`--khong-the-thuc` để giữ nguyên định dạng gốc.
+
+Lưu ý: lề dưới 10mm → 20mm cộng cách đoạn 6pt có thể đẩy mẫu dài thêm (M165 từ 3
+lên 4 trang; dòng `- Lưu:` của M167 sang trang 2). Cần giữ bố cục cũ thì tắt nhóm **Đoạn**.
 
 ### Bằng chứng định dạng không đổi
 
